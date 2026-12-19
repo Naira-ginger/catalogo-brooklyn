@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brooklyn Vinhos | Harmonização de Natal e Réveillon</title>
+<meta name="description" content="Vinhos e espumantes com sugestões de pratos para a ceia.">
+<meta property="og:title" content="Brooklyn Vinhos | Harmonização de Natal e Réveillon">
+<meta property="og:description" content="Vinhos e espumantes com sugestões de pratos para a ceia.">
+<meta property="og:image" content="https://naira-ginger.github.io/catalogo-brooklyn/capa.jpg">
+<meta name="theme-color" content="#f3ead8">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#f3ead8;color:#4a2a1c;font-family:Georgia,"Times New Roman",serif;overflow:hidden}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#livro{box-shadow:0 4px 18px #5a3a2040;border-radius:2px 8px 8px 2px;--w:min(96vw,calc((100dvh - 84px)*.799));position:relative;width:var(--w);aspect-ratio:1200/1502;perspective:2200px;touch-action:pinch-zoom;user-select:none;-webkit-user-select:none;cursor:grab}
+.pg{position:absolute;inset:0;transform-origin:left center;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fbf6ea;border-radius:2px 8px 8px 2px;overflow:hidden;will-change:transform}
+.pg img.f{width:100%;height:100%;display:block;-webkit-user-drag:none;pointer-events:none}
+.pg::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#5a3a2024,transparent 5%)}
+.pg i{position:absolute;inset:0;background:linear-gradient(90deg,#5a3a2000,#5a3a2088);opacity:var(--s,0);pointer-events:none}
+.capa{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5%;border:1px solid #c9a868}
+.capa::before{content:"";position:absolute;inset:3.5%;border:1px solid #c9a868;border-radius:4px}
+.capa img{width:46%;pointer-events:none}
+.capa h1{font-weight:400;font-size:calc(var(--w)*.092);line-height:1.12;color:#8f6527}
+.capa p{font-size:max(16px,calc(var(--w)*.042));line-height:1.45}
+nav{display:flex;align-items:center;gap:18px;height:48px}
+button{width:48px;height:48px;border:1px solid #b08a4a;border-radius:50%;background:#fbf6ea;color:#6b4519;font-size:24px;line-height:1;cursor:pointer}
+button:disabled{opacity:.3;cursor:default}
+button:focus-visible{outline:3px solid #6b4519;outline-offset:2px}
+#n{min-width:74px;text-align:center;font-size:17px}
+</style>
+</head>
+<body>
+<main id="livro" aria-label="Catálogo de vinhos"></main>
+<nav><button id="a" aria-label="Página anterior">‹</button><span id="n" aria-live="polite"></span><button id="p" aria-label="Próxima página">›</button></nav>
+<script>
+const P=[
+ ['01-namorico-verde','Namorico Vinho Verde'],
+ ['02-namorico-rose','Namorico Vinho Rosé'],
+ ['03-mosen-pierre','Mosen Pierre Blanco'],
+ ['04-castellamare-merlot','Castellamare Merlot'],
+ ['05-castellamare-moscatel','Castellamare Moscatel Rosé'],
+ ['06-castellamare-brut','Castellamare Brut'],
+ ['07-farito-rose','Farito Classic Rosé']
+];
+const L=document.getElementById('livro'),A=document.getElementById('a'),Q=document.getElementById('p'),N=document.getElementById('n');
+L.innerHTML='<section class="pg capa"><img src="logo.png" alt="Brooklyn Vinhos"><h1>Harmonização<br>de Natal e Réveillon</h1><p>Passe a página<br>com o dedo</p><i></i></section>'+
+ P.map(([f,t])=>`<section class="pg"><img class="f" src="${f}.webp" alt="${t}: sugestões de harmonização"><i></i></section>`).join('');
+const G=[...L.children],T=G.length;let c=0,d=null;
+const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+G.forEach((g,i)=>g.style.zIndex=T-i);
+function pose(i,ang,ms){const g=G[i];g.style.transition=ms?`transform ${ms}ms cubic-bezier(.3,.1,.2,1)`:'none';g.style.transform=`rotateY(${ang}deg)`;g.style.setProperty('--s',Math.min(1,-ang/90))}
+function mostra(ms){if(calmo)ms=0;G.forEach((g,i)=>{pose(i,i<c?-180:0,ms);g.setAttribute('aria-hidden',i!==c)});N.textContent=c?`${c} de ${T-1}`:'Capa';A.disabled=c===0;Q.disabled=c===T-1}
+function vai(x){c=Math.max(0,Math.min(T-1,x));mostra(600)}
+A.onclick=()=>vai(c-1);Q.onclick=()=>vai(c+1);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')vai(c+1);if(e.key==='ArrowLeft')vai(c-1)});
+const zoom=()=>window.visualViewport&&visualViewport.scale>1.05;
+const dedos=new Set();
+L.addEventListener('pointerdown',e=>{dedos.add(e.pointerId);if(dedos.size>1||zoom()){if(d){d=null;mostra(200)}return}d={x:e.clientX,t:Date.now(),dx:0};try{L.setPointerCapture(e.pointerId)}catch(_){}});
+L.addEventListener('pointermove',e=>{if(!d)return;d.dx=e.clientX-d.x;const r=Math.min(1,Math.abs(d.dx)/(L.clientWidth*.8));
+ if(d.dx<0){if(c>0)pose(c-1,-180,0);if(c<T-1)pose(c,-180*r,0)}else{pose(c,0,0);if(c>0)pose(c-1,-180+180*r,0)}});
+function solta(e){dedos.delete(e.pointerId);if(!d)return;const {dx,t}=d;d=null;const q=Math.abs(dx)>L.clientWidth*.22||(Math.abs(dx)>30&&Date.now()-t<300);
+ if(q&&e.type==='pointerup')c=Math.max(0,Math.min(T-1,c+(dx<0?1:-1)));mostra(400)}
+L.addEventListener('pointerup',solta);L.addEventListener('pointercancel',solta);
+mostra(0);
+</script>
+</body>
+</html>
